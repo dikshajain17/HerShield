@@ -4,6 +4,7 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 require('dotenv').config();
 const authRoutes = require('./routes/auth');
+const tripRoutes = require('./routes/trips'); 
 
 // Create our server app
 const app = express();
@@ -18,6 +19,7 @@ mongoose.connect(process.env.MONGO_URI)
   .catch((err) => console.log('MongoDB connection error:', err));
 app.use('/api/auth', authRoutes);// anything tht end with api auth goes to the route file to handle
 // A simple test route - just to check server is alive
+app.use('/api/trips', tripRoutes);
 app.get('/', (req, res) => {
   res.send('Safety App server is running!');
 });

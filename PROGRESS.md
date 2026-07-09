@@ -21,25 +21,39 @@ SMS alerts: Twilio (not set up yet)
 Scheduled checks: node-cron (not set up yet)
 
 
-Done so far
 
+# HerShield — Progress Log
 
-Backend server (server/index.js) running on port 5000, connected to
-MongoDB Atlas
-.env set up for secrets (Mongo URI), not pushed to GitHub
-models/User.js — schema: name, email, password, emergencyContacts[]
-routes/auth.js — signup route working (tested via Thunder Client,
-password hashed with bcrypt, user saved to DB — confirmed in Atlas)
-Fixed MongoDB Network Access issue (whitelisted 0.0.0.0/0)
-Git initialized, .gitignore added (excludes node_modules, .env)
+## ✅ Completed
 
+### Backend Foundation
+- Express server set up (`index.js`), connected to MongoDB Atlas
+- Git/GitHub configured, pushed to github.com/dikshajain17/HerShield
 
-Next steps
+### Auth
+- `models/user.js` — User schema
+- `routes/auth.js`
+  - `POST /api/auth/signup` — bcrypt password hashing, tested
+  - `POST /api/auth/login` — returns JWT token, tested
+- `middleware/auth.js` — JWT verification middleware
+  - Sets `req.userId` from decoded token payload (`{ userId: user._id }`)
+  - Tested: no token → 401, invalid token → 401, valid token → passes through
 
+### Trips
+- `models/trip.js` — Trip schema (`user`, `destination`, `expectedDuration`, `startTime`, `status`, timestamps)
+- `routes/trips.js`
+  - `POST /api/trips/create` — protected via `authMiddleware`
+  - Tested all 4 cases: no token (401), invalid token (401), valid token (201, trip saved correctly), missing fields (400)
+- Wired into `index.js` via `app.use('/api/trips', tripRoutes)`
 
-Finish Git setup — first commit, create GitHub repo, push
-Build login route (POST /api/auth/login) — returns JWT
-JWT middleware to protect routes
-Trip model + create-trip route
-node-cron for missed check-ins
-Twilio SMS alerts
+## 🔜 Next Steps (in order)
+1. **node-cron job** — periodically scan trips where `expectedDuration` has elapsed past `startTime` without a check-in → flip `status` to `'missed'`
+2. **Check-in route** — `POST /api/trips/:id/checkin` (or similar) to mark a trip `'completed'` before the cron job would mark it missed
+3. **Twilio SMS alerts** — trigger SMS to emergency contact(s) when a trip is marked `'missed'`
+4. **React frontend** — build once backend check-in/alert loop is solid
+
+## 🗒 Notes / Gotchas Learned
+- `routes/` files: plural naming (`trips.js`) since they hold multiple endpoints for a resource
+- `models/` files: singular naming (`trip.js`) since each describes one document shape
+- PowerShell's `curl` is aliased to `Invoke-WebRequest` — use `Invoke-RestMethod` with `-Headers @{}` syntax instead, not real curl syntax
+- Windows filesystem is case-insensitive — mismatched `require()` casing (e.g. `Trip` vs `trip`) will silently work locally but break on Linux/Mac — worth double-checking require paths against actual filenames
