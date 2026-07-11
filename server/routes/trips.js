@@ -27,4 +27,18 @@ router.post('/create', authMiddleware, async (req, res) => {
   }
 });
 
+router.patch('/:id/checkin', authMiddleware, async (req, res) => {
+  try {
+    const trip = await Trip.findOne({ _id: req.params.id, user: req.userId });
+    if (!trip) return res.status(404).json({ message: 'Trip not found' });
+
+    trip.status = 'checked-in';
+    trip.lastCheckIn = new Date();
+    await trip.save();
+
+    res.status(200).json({ message: 'Checked in successfully', trip });
+  } catch (err) {
+    res.status(500).json({ message: 'Server error', error: err.message });
+  }
+});
 module.exports = router;

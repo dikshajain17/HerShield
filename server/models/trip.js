@@ -21,9 +21,13 @@ const tripSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ['active', 'completed', 'missed'],
+    enum: ['active', 'checked-in', 'missed', 'cancelled'],
     default: 'active'
-  }
-}, { timestamps: true });
+  },
+ lastCheckIn: {
+   type: Date,
+    default: null 
+  }},
+{ timestamps: true });
 
 module.exports = mongoose.model('trip', tripSchema);

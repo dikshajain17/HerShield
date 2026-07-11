@@ -29,3 +29,11 @@ const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+const startMissedCheckInJob = require('./cron/missedCheckIn'); // for missed check ins
+
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('MongoDB connected');
+    startMissedCheckInJob();
+  })
+  .catch((err) => console.error('MongoDB connection error:', err));
