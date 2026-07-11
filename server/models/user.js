@@ -15,15 +15,23 @@ const userSchema = new mongoose.Schema({
     type: String,
     required: true
   },
-  emergencyContacts: [
-    {
-      name: String,
-      phone: String
-    }
-  ]
+ emergencyContacts: {
+    type: [
+      {
+        name: String,
+        phone: String
+      }
+    ],
+    validate: {
+      validator: function (arr) {
+        return arr.length <= 3;
+      },
+      message: 'You can add up to 3 emergency contacts only'
+    },
+    default: []
+  }
 }, { timestamps: true });
-
-// exported this model 
+ 
 const User = mongoose.model('User', userSchema);
 
 module.exports = User;

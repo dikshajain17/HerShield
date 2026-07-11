@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcryptjs');
 const User = require('../models/User');
+const jwt = require('jsonwebtoken');
+const authMiddleware = require('../middleware/auth');
 
 // SIGNUP ROUTE
 router.post('/signup', async (req, res) => {
@@ -33,8 +35,6 @@ router.post('/signup', async (req, res) => {
     res.status(500).json({ message: 'Something went wrong', error: error.message });
   }
 });
-const jwt = require('jsonwebtoken');
-
 // LOGIN ROUTE
 router.post('/login', async (req, res) => {
   try {
@@ -67,6 +67,36 @@ router.post('/login', async (req, res) => {
         name: user.name,
         email: user.email
       }
+    });
+
+  } catch (error) {
+    res.status(500).json({ message: 'Something went wrong', error: error.message });
+  }
+});
+// UPDATE EMERGENCY CONTACTS ROUTE
+router.patch('/emergency-contacts', authMiddleware, async (req, res) => {
+  try {
+    const { emergencyContacts } = req.body;
+
+    if (!Array.isArray(emergencyContacts) || emergencyContacts.length === 0) {
+      return res.status(400).json({ message: 'Provide at least 1 emergency contact' });
+    }
+
+    if (emergencyContacts.length > 3) {
+      return res.status(400).json({ message: 'You can add up to 3 emergency contacts only' });
+    }
+
+    const user = await User.findById(req.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    user.emergencyContacts = emergencyContacts;
+    await user.save();
+
+    res.status(200).json({
+      message: 'Emergency contacts updated',
+      emergencyContacts: user.emergencyContacts
     });
 
   } catch (error) {

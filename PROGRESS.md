@@ -57,3 +57,12 @@ Scheduled checks: node-cron (not set up yet)
 - `models/` files: singular naming (`trip.js`) since each describes one document shape
 - PowerShell's `curl` is aliased to `Invoke-WebRequest` — use `Invoke-RestMethod` with `-Headers @{}` syntax instead, not real curl syntax
 - Windows filesystem is case-insensitive — mismatched `require()` casing (e.g. `Trip` vs `trip`) will silently work locally but break on Linux/Mac — worth double-checking require paths against actual filenames
+## ✅ Completed
+- node-cron job (`cron/missedCheckIn.js`) — flips active trips to 'missed' after expectedDuration elapses
+- Check-in route (`PATCH /api/trips/:id/checkin`) — sets status to 'checked-in', stamps lastCheckIn
+- Tested end-to-end: missed detection ✅, check-in prevents missed flag ✅
+
+## 🔜 Next Steps
+1. Twilio SMS integration for missed check-in alerts
+2. Add emergencyContacts field to User model (max 3, min 1)
+3. React frontend

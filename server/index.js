@@ -4,7 +4,8 @@ const cors = require('cors');
 const mongoose = require('mongoose');
 require('dotenv').config();
 const authRoutes = require('./routes/auth');
-const tripRoutes = require('./routes/trips'); 
+const tripRoutes = require('./routes/trips');
+const startMissedCheckInJob = require('./cron/missedCheckIn'); // for missed check ins
 
 // Create our server app
 const app = express();
@@ -13,27 +14,23 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// Connect to MongoDB
-mongoose.connect(process.env.MONGO_URI)
-  .then(() => console.log('MongoDB connected successfully'))
-  .catch((err) => console.log('MongoDB connection error:', err));
-app.use('/api/auth', authRoutes);// anything tht end with api auth goes to the route file to handle
-// A simple test route - just to check server is alive
+app.use('/api/auth', authRoutes); // anything tht end with api auth goes to the route file to handle
 app.use('/api/trips', tripRoutes);
+
 app.get('/', (req, res) => {
   res.send('Safety App server is running!');
 });
 
 // Start the server on a port
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
-const startMissedCheckInJob = require('./cron/missedCheckIn'); // for missed check ins
 
+// Connect to MongoDB
 mongoose.connect(process.env.MONGO_URI)
   .then(() => {
     console.log('MongoDB connected');
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
     startMissedCheckInJob();
   })
   .catch((err) => console.error('MongoDB connection error:', err));
